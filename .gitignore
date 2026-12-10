@@ -1,0 +1,19 @@
+# Dependencies and generated build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Local secrets and environment configuration
+.env
+.env.*
+!.env.example
+
+# Local logs and tool caches
+*.log
+.DS_Store
+.playwright-cli/
+.vite/
+
+# Rust/Tauri build artifacts
+src-tauri/target/

@@ -75,8 +75,8 @@ Setup guides per marketplace: [`docs/MARKETPLACE-INTEGRATIONS.md`](docs/MARKETPL
 
 **There are no default credentials, and none are seeded.** The first user is created through the login screen's bootstrap mode:
 
-1. If the tenant has no active users, the login screen switches to **Bootstrap first admin** (cloud: `wms_get_bootstrap_status` → `wms_bootstrap_first_admin`; offline: `requiresBootstrap()` → `bootstrapInitialAdmin()`).
-2. The password is validated in the browser *and* server-side: ≥10 characters, ≥3 of 4 character classes, not equal to the username, not on the common-password list.
+1. If the tenant has no active users, the login screen switches to **Bootstrap first admin** and pre-fills the requested administrator username `Admin` (cloud: `wms_get_bootstrap_status` → `wms_bootstrap_first_admin`; offline: `requiresBootstrap()` → `bootstrapInitialAdmin()`).
+2. No shared default password is shipped: choose a unique password or use **Generate strong password**. `VINOVJ` is intentionally rejected because it is short and predictable. The password is validated in the browser *and* server-side: ≥10 characters, ≥3 of 4 character classes, not equal to the username, not on the common-password list.
 3. Operators created later (or migrated from a legacy build) are flagged `must_change_password` and are routed into **Rotate credential** mode at sign-in.
 
 Development only: setting `VITE_WMS_ENABLE_DEMO_SEED=true` seeds a sample Ozon wave (SKUs, balances, orders). Demo accounts are created with `mustChangePassword: true`, and a production build never seeds demo data unless that flag is explicitly `true`. The active posture is surfaced on the boot screen.

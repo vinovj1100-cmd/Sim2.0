@@ -164,12 +164,14 @@ describe('login page', () => {
     expect(bootstrapView.textContent).toContain(`Create the first administrator for`);
 
     // Placeholders the spec fills by value.
-    for (const placeholder of ['floor.admin', 'Floor Administrator', 'ops@yesi.ae']) {
+    for (const placeholder of ['Admin', 'Floor Administrator', 'ops@yesi.ae']) {
       expect(
         bootstrapView.querySelector(`input[placeholder="${placeholder}"]`),
         `bootstrap field ${placeholder}`,
       ).not.toBeNull();
     }
+    expect((bootstrapView.querySelector('input[autocomplete="username"]') as HTMLInputElement)?.value).toBe('Admin');
+    expect(bootstrapView.textContent).toContain('Generate strong password');
     // Two new-password inputs, in order: the password and its confirmation.
     expect(bootstrapView.querySelectorAll('input[autocomplete="new-password"]')).toHaveLength(2);
 
