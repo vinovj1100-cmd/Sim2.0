@@ -429,6 +429,7 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [currentPassword, setCurrentPassword] = useState('');
+  const [rotationViaOtp, setRotationViaOtp] = useState(false);
   const [rotateUser, setRotateUser] = useState('');
 
   // channel posture (what the platform can actually deliver right now)
@@ -557,6 +558,7 @@ export default function Login() {
       }
       if (outcome.code === 'PASSWORD_CHANGE_REQUIRED') {
         setRotateUser(outcome.pendingUser?.username || pendingOtpLogin?.username || identifier.trim());
+        setRotationViaOtp(true);
         setCurrentPassword('');
         setPassword('');
         setConfirmPassword('');
@@ -613,6 +615,7 @@ export default function Login() {
       if (!outcome.ok) {
         if (outcome.code === 'PASSWORD_CHANGE_REQUIRED') {
           setRotateUser(outcome.pendingUser?.username || username.trim());
+          setRotationViaOtp(false);
           setCurrentPassword(password);
           setPassword('');
           setConfirmPassword('');
@@ -1169,17 +1172,19 @@ export default function Login() {
                     className={`${FIELD_CLASS} font-mono`}
                   />
                 </div>
-                <div>
-                  <FieldLabel>Current password</FieldLabel>
-                  <input
-                    type="password"
-                    autoComplete="current-password"
-                    value={currentPassword}
-                    onChange={(e) => setCurrentPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className={FIELD_CLASS}
-                  />
-                </div>
+                {!rotationViaOtp && (
+                  <div>
+                    <FieldLabel>Current password</FieldLabel>
+                    <input
+                      type="password"
+                      autoComplete="current-password"
+                      value={currentPassword}
+                      onChange={(e) => setCurrentPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className={FIELD_CLASS}
+                    />
+                  </div>
+                )}
                 <div>
                   <FieldLabel>New password</FieldLabel>
                   <input

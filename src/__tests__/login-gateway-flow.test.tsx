@@ -217,6 +217,44 @@ describe('phone sign-in end to end', () => {
     expect(el.querySelector('input[placeholder="Email, Telegram or phone number"]')).toBeNull();
   });
 
+  it('allows an OTP-verified forced rotation without requesting a current password', async () => {
+    const { db } = await import('@/lib/db');
+    await db.users.where('username').equals('pilot.admin').modify({ mustChangePassword: true });
+
+    const el = await renderLogin();
+    const otpAlternative = Array.from(el.querySelectorAll('button')).find((button) =>
+      /one-time code/i.test(button.textContent ?? ''),
+    );
+    otpAlternative!.click();
+    await settle(30);
+    typeInto(el.querySelector<HTMLInputElement>('input[placeholder="Email, Telegram or phone number"]')!, PHONE);
+    await settle(20);
+    el.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    await settle(120);
+    typeInto(el.querySelectorAll<HTMLInputElement>('input[inputmode="numeric"]')[0], CODE);
+    await settle(40);
+    el.querySelector<HTMLButtonElement>('form button[type="submit"]')!.click();
+    await settle(200);
+
+    expect(el.textContent).toContain('Mandatory credential rotation');
+    expect(el.textContent).toContain('Code verified — this account must set a new password');
+    expect(el.querySelector('input[autocomplete="current-password"]')).toBeNull();
+
+    const newPassword = 'Strong-NextPass1!';
+    const passwordInputs = el.querySelectorAll<HTMLInputElement>('input[autocomplete="new-password"]');
+    expect(passwordInputs).toHaveLength(2);
+    typeInto(passwordInputs[0], newPassword);
+    typeInto(passwordInputs[1], newPassword);
+    el.querySelector<HTMLButtonElement>('form button[type="submit"]')!.click();
+    await settle(250);
+
+    const updated = await db.users.where('username').equals('pilot.admin').first();
+    expect(updated?.mustChangePassword).toBe(false);
+    const { verifyPasswordLocal } = await import('@/lib/security');
+    expect(await verifyPasswordLocal(newPassword, updated!.password)).toBe(true);
+    expect((await db.auditLogs.toArray()).map((log) => log.action)).toContain('PASSWORD_ROTATED');
+  });
+
   it('rejects a wrong code without minting a session', async () => {
     const el = await renderLogin();
     const otpAlternative = Array.from(el.querySelectorAll('button')).find((button) =>

@@ -1381,6 +1381,34 @@ export async function rotateLocalPassword(
 }
 
 /**
+ * Complete a forced local password rotation after the operator has verified a
+ * one-time login code. No current password is available for OTP-only accounts;
+ * the outstanding mustChangePassword flag is the local proof that this path is
+ * limited to a verified, pending forced rotation. A cloud-confirmed rotation
+ * may pass allowAlreadyCleared when its server transaction already cleared it.
+ */
+export async function rotateLocalPasswordAfterOtp(
+  username: string,
+  newPassword: string,
+  allowAlreadyCleared = false,
+): Promise<{ ok: true } | { ok: false; code: string; error: string }> {
+  const user = await db.users.where('username').equalsIgnoreCase(username.trim()).first();
+  if (!user || user.id == null) return { ok: false, code: 'USER_NOT_FOUND', error: 'Operator not found' };
+  if (!user.mustChangePassword && !allowAlreadyCleared) {
+    return { ok: false, code: 'ROTATION_NOT_REQUIRED', error: 'No verified forced rotation is pending' };
+  }
+  const strength = validatePasswordStrength(newPassword, user.username);
+  if (!strength.ok) return strength;
+  await db.users.update(user.id, {
+    password: await hashPasswordLocal(newPassword),
+    mustChangePassword: false,
+    passwordChangedAt: new Date().toISOString(),
+  });
+  await logAction('PASSWORD_ROTATED', `OTP-verified local credential rotated for ${user.username}`, user.username);
+  return { ok: true };
+}
+
+/**
  * Demo dataset (development only): legacy Ozon wave SKUs, postings and orders.
  * Guarded by `DEMO_SEED_ENABLED`; production builds call `seedReferenceData()`.
  */
