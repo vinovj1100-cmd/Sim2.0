@@ -921,7 +921,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         lockedUntil: lockedUntil > 0 ? new Date(lockedUntil).toISOString() : undefined,
       };
     },
-    [persistEncryptedSession]
+    [maybeTelegramOtpHold, persistEncryptedSession]
   );
 
   const login = useCallback(

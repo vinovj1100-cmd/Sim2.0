@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth, type BootstrapStatus } from '@/lib/auth';
 import { validatePasswordStrength } from '@/lib/db';
+import { generateSecurePassword } from '@/lib/passwordGenerator';
 import { WMS_DEFAULT_WAREHOUSE, WMS_TENANT_CODE } from '@/lib/supabase';
 import { listCloudWarehouses } from '@/lib/supabaseSync';
 import {
@@ -467,6 +468,10 @@ export default function Login() {
       const status = await getBootstrapStatus();
       if (cancelled) return;
       setBootstrapStatus(status);
+      if (status.bootstrap_required) {
+        setUsername((current) => current || 'Admin');
+        setDisplayName((current) => current || 'Administrator');
+      }
       setMode((m) =>
         status.bootstrap_required && (m === 'identifier' || m === 'password') ? 'bootstrap' : m,
       );
@@ -1023,7 +1028,7 @@ export default function Login() {
                     autoFocus
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    placeholder="floor.admin"
+                    placeholder="Admin"
                     pattern="[A-Za-z0-9._-]{3,32}"
                     className={`${FIELD_CLASS} font-mono`}
                   />
@@ -1060,7 +1065,26 @@ export default function Login() {
                   </div>
                 </div>
                 <div>
-                  <FieldLabel>New password</FieldLabel>
+                  <div className="mb-1.5 flex items-center justify-between gap-3">
+                    <FieldLabel>New password</FieldLabel>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        try {
+                          const generated = generateSecurePassword();
+                          setPassword(generated);
+                          setConfirmPassword(generated);
+                          setShowPassword(true);
+                          resetFeedback();
+                        } catch (err) {
+                          fail(err instanceof Error ? err.message : 'Could not generate a secure password.');
+                        }
+                      }}
+                      className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-300/80 hover:text-emerald-200 transition-colors"
+                    >
+                      <KeyRound className="h-3 w-3" /> Generate strong password
+                    </button>
+                  </div>
                   <input
                     type={showPassword ? 'text' : 'password'}
                     autoComplete="new-password"
@@ -1070,7 +1094,7 @@ export default function Login() {
                     className={FIELD_CLASS}
                   />
                   <p className={`ml-0.5 mt-1 text-[10px] ${passwordIssue ? 'text-amber-400/80' : 'text-white/30'}`}>
-                    {passwordIssue || 'Minimum 10 characters with at least 3 of: lowercase, uppercase, digit, symbol.'}
+                    {passwordIssue || 'Minimum 10 characters with at least 3 of: lowercase, uppercase, digit, symbol. No shared default password is used.'}
                   </p>
                 </div>
                 <div>
