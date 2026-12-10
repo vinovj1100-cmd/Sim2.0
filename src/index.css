@@ -1,0 +1,233 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* YESI green/teal retheme (v3.2) — reference: lime→teal brand on deep teal-slate */
+    --background: 168 28% 7%;
+    --foreground: 160 12% 90%;
+    --card: 170 24% 10%;
+    --card-foreground: 160 12% 90%;
+    --popover: 170 24% 8%;
+    --popover-foreground: 160 12% 90%;
+    --primary: 160 84% 39%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 170 20% 12%;
+    --secondary-foreground: 160 12% 88%;
+    --muted: 170 18% 12%;
+    --muted-foreground: 165 10% 60%;
+    --accent: 160 84% 39%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 355 78% 56%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 160 30% 100% / 0.09;
+    --input: 160 30% 100% / 0.09;
+    --ring: 158 70% 45%;
+    --radius: 0.25rem;
+    --sidebar-background: 170 26% 8%;
+    --sidebar-foreground: 160 12% 88%;
+    --sidebar-primary: 160 84% 39%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 170 22% 12%;
+    --sidebar-accent-foreground: 160 12% 88%;
+    --sidebar-border: 160 30% 100% / 0.08;
+    --sidebar-ring: 158 70% 45%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html, body {
+    @apply text-text-primary;
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background: #0b1310;
+    min-height: 100vh;
+  }
+  body {
+    background-image: linear-gradient(160deg, #16241f 0%, #0d1613 55%, #0a100e 100%);
+    background-attachment: fixed;
+  }
+}
+
+@layer utilities {
+  .glass-panel {
+    background: rgba(13, 22, 19, 0.92);
+    border: 1px solid rgba(148, 227, 178, 0.10);
+  }
+
+  .glossy-black {
+    background: #0e1714;
+    border: 1px solid rgba(148, 227, 178, 0.08);
+  }
+
+  .glossy-surface {
+    background: #0d1613;
+    border: 1px solid rgba(148, 227, 178, 0.06);
+  }
+
+  /* YESI brand ramp — lime → emerald → teal (buttons, tiles, highlights) */
+  .yesi-brand-gradient {
+    background-image: linear-gradient(92deg, #9ccc3d 0%, #10b981 55%, #0d9488 100%);
+  }
+
+  /* YESI wordmark ramp — lime → green → teal → steel (text fill) */
+  .yesi-brand-text {
+    background-image: linear-gradient(92deg, #a3e635 0%, #4ade80 30%, #2dd4bf 58%, #38bdf8 82%, #7c93a8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 227, 178, 0.12);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 227, 178, 0.22);
+}
+
+/* Selection */
+::selection {
+  background: rgba(52, 211, 153, 0.28);
+  color: #e6f4ef;
+}
+
+/* ─── Compact density mode ─────────────────────────────────────────── */
+html[data-density="compact"] {
+  --page-gap: 0.75rem;
+  --card-pad: 0.75rem;
+  --row-h: 2rem;
+  --text-sm: 0.75rem;
+}
+
+html[data-density="comfortable"] {
+  --page-gap: 1.25rem;
+  --card-pad: 1rem;
+  --row-h: 2.5rem;
+  --text-sm: 0.875rem;
+}
+
+html[data-density="compact"] .page-title {
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+
+html[data-density="compact"] .card-compact,
+html[data-density="compact"] .glass-panel.card {
+  padding: var(--card-pad);
+}
+
+html[data-density="compact"] table td,
+html[data-density="compact"] table th {
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
+  font-size: 0.75rem;
+}
+
+html[data-density="compact"] .kpi-value {
+  font-size: 1.25rem;
+}
+
+/* Tighter form controls in compact mode */
+html[data-density="compact"] input,
+html[data-density="compact"] select,
+html[data-density="compact"] textarea,
+html[data-density="compact"] button.btn {
+  font-size: 0.75rem;
+}
+
+/* ── iOS / mobile PWA safe areas & touch ─────────────────────────────── */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+html, body, #root {
+  height: 100%;
+  height: 100dvh;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Standalone (home-screen) iOS: fill the screen under status bar */
+@supports (padding: env(safe-area-inset-top)) {
+  body {
+    /* padding handled by app chrome */
+  }
+}
+
+/* Larger touch targets on coarse pointers (phones) */
+@media (pointer: coarse) {
+  button, [role="button"], a, input, select, textarea {
+    min-height: 2.25rem;
+  }
+  /* Avoid iOS zoom on focus for form fields */
+  input, select, textarea {
+    font-size: 16px;
+  }
+}
+
+/* Prevent pull-to-refresh fighting warehouse scroll panels */
+body.pwa-standalone {
+  overscroll-behavior-y: none;
+  position: fixed;
+  width: 100%;
+  height: 100%;
+}
+
+/* Home-indicator clearance utility */
+.pb-safe {
+  padding-bottom: max(0.75rem, var(--safe-bottom));
+}
+.pt-safe {
+  padding-top: max(0px, var(--safe-top));
+}
+.px-safe {
+  padding-left: max(0px, var(--safe-left));
+  padding-right: max(0px, var(--safe-right));
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Reduced-motion audit (roadmap gap #8) — global kill-switch.
+   JS-driven motion is handled by src/lib/motion.tsx (ReducedMotionProvider +
+   data-reduced-motion); this media query zeroes every CSS transition/animation
+   so OS-level reduced-motion users get an instant, calm UI everywhere.
+   `html[data-reduced-motion="on"]` additionally covers the explicit override.
+   ───────────────────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html[data-reduced-motion='on'] *,
+html[data-reduced-motion='on'] *::before,
+html[data-reduced-motion='on'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
