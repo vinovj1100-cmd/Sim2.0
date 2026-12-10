@@ -28,7 +28,7 @@ Two invariants drive the design:
 | `audit` | Immutable audit log, system events, operational telemetry |
 | `reporting` | `v_wms_kpi_summary` (22 columns), `v_wms_users_safe`, `wms_system_metrics` |
 
-Schema history lives in `supabase/migrations/` as `001`…`009`; `008` (`20261114180000`) introduced the dimensional stock model, the leased outbox, command idempotency, the bootstrap/rotation RPCs and the telemetry table, and `009` (`20261209120000`) adds Telegram Gateway phone authentication (`wms_users.phone_number`, the request ledger and the enrolment/authorise/complete RPCs).
+Schema history lives in `supabase/migrations/` as `001`…`010`; `008` (`20261114180000`) introduced the dimensional stock model, leased outbox, command idempotency, bootstrap/rotation RPCs and telemetry; `009` (`20261209120000`) adds Telegram Gateway phone authentication; and `010` allows OTP-verified users with a forced rotation flag to set a password without entering one they never had.
 
 **Lifecycle RPCs** (`SECURITY DEFINER`, `FOR UPDATE` row locks, strictly idempotent):
 
@@ -130,7 +130,7 @@ Operational health is visible in-app at **Cloud Monitor** (`#/cloud-monitor`): l
 
 These are deliberate, documented gaps rather than silent ones:
 
-- **`xlsx` 0.18.5** is the last release published to npm and carries two advisories (prototype pollution CVE-2023-30533, ReDoS CVE-2024-22363). Patched builds are distributed only from `cdn.sheetjs.com`, which is outside this project's allowed registries. All spreadsheet parsing is therefore funnelled through `src/lib/spreadsheet.ts`, which caps upload size, rejects unsupported types and strips pollution keys before any parsed value reaches business logic. Upgrading the dependency is tracked in `docs/ARCHITECTURE-AND-OPERATIONS.md` → *Accepted dependency risk*.
+- **Spreadsheet parser provenance:** the app uses the `@e965/xlsx` 0.20.3 compatibility fork through the existing `xlsx` import alias; all uploads still pass through `src/lib/spreadsheet.ts`, which caps size, rejects unsupported types and strips pollution keys before parsed data reaches business logic. Keep this dependency and its updates under review.
 - **No live carrier tracking feed.** The tracking view reconstructs a trail from this WMS's own dispatch ledger and states that no in-transit status is inferred.
 - **HSTS is inert on the container's plain-HTTP listener** and takes effect once TLS is terminated in front of it. `preload` is intentionally not enabled.
 

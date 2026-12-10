@@ -5,6 +5,7 @@ import {
   bootstrapInitialAdmin,
   requiresBootstrap,
   rotateLocalPassword,
+  rotateLocalPasswordAfterOtp,
   validatePasswordStrength,
   DEFAULT_TENANT_CODE,
   type User,
@@ -1142,13 +1143,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const target = pendingRotation?.user ?? userRef.current;
       if (!target) return { ok: false, code: 'AUTH_REQUIRED', message: 'No operator session to rotate' };
       const targetUser = (input.username || target.username).trim();
+      const otpVerifiedRotation = !input.currentPassword && target.authMode === 'edge-otp' && target.mustChangePassword === true;
 
       const strength = validatePasswordStrength(input.newPassword, targetUser);
       if (!strength.ok) return { ok: false, code: strength.code, message: strength.error };
-      if (input.newPassword === input.currentPassword) {
+      if (input.newPassword === input.currentPassword && input.currentPassword) {
         return { ok: false, code: 'PASSWORD_UNCHANGED', message: 'The new password must differ from the current one' };
       }
+      if (!input.currentPassword && !otpVerifiedRotation) {
+        return { ok: false, code: 'CURRENT_PASSWORD_REQUIRED', message: 'Enter your current password to rotate this credential' };
+      }
 
+      let cloudRotationConfirmed = false;
       if (isSupabaseConfigured && (typeof navigator === 'undefined' || navigator.onLine)) {
         const token = pendingRotation?.sessionToken ?? getActiveServerSessionToken();
         if (!token) {
@@ -1167,13 +1173,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           if (!data?.ok) {
             return { ok: false, code: String(data?.code || 'ROTATION_FAILED'), message: String(data?.error || 'Rotation refused') };
           }
+          cloudRotationConfirmed = true;
         } catch {
           // Offline mid-rotation: fall through to the local hash update so the
           // operator is never locked out of the floor terminal.
         }
       }
 
-      const local = await rotateLocalPassword(targetUser, input.currentPassword, input.newPassword);
+      const local = input.currentPassword
+        ? await rotateLocalPassword(targetUser, input.currentPassword, input.newPassword)
+        : await rotateLocalPasswordAfterOtp(
+            targetUser,
+            input.newPassword,
+            cloudRotationConfirmed || otpVerifiedRotation,
+          );
       if (!local.ok && !isSupabaseConfigured) {
         return { ok: false, code: local.code, message: local.error };
       }
